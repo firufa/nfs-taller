@@ -1,0 +1,92 @@
+{
+ "_nota": "Límites de cada barra (lo y hi) y «seguro» = lo que usa «Mejor versión». Probados en el juego: subir más puede cerrar el juego. Si un coche ya pasa del límite, su valor actual se respeta.",
+ "potencia": {
+  "lo": 50,
+  "hi": 5700.0,
+  "probado": true,
+  "seguro": 5000
+ },
+ "rpm": {
+  "lo": 3000,
+  "hi": 22800.0,
+  "probado": true,
+  "seguro": 12000
+ },
+ "agarre": {
+  "lo": 0.5,
+  "hi": 4.18,
+  "probado": true,
+  "seguro": 5
+ },
+ "frenos": {
+  "lo": 100,
+  "hi": 2950.7,
+  "probado": true,
+  "seguro": 4000
+ },
+ "nitro": {
+  "lo": 0,
+  "hi": 1.9,
+  "probado": true,
+  "seguro": 5
+ },
+ "peso": {
+  "lo": 698.9474,
+  "hi": 10000,
+  "probado": true,
+  "seguro": 500
+ },
+ "freno_mano": {
+  "lo": 0,
+  "hi": 712.5,
+  "probado": true,
+  "seguro": 5000
+ },
+ "direccion": {
+  "lo": 0.3,
+  "hi": 2.85,
+  "probado": true,
+  "seguro": 3
+ },
+ "aire": {
+  "lo": 0.0789,
+  "hi": 3,
+  "probado": true,
+  "seguro": 0
+ },
+ "carga": {
+  "lo": 0,
+  "hi": 0.95,
+  "probado": true,
+  "seguro": 2
+ },
+ "marcha_final": {
+  "lo": 1,
+  "hi": 7.486,
+  "probado": true,
+  "seguro": 10
+ },
+ "traccion": {
+  "lo": 0,
+  "hi": 1,
+  "probado": true
+ },
+ "cambio": {
+  "lo": 0.0526,
+  "hi": 4,
+  "probado": true,
+  "seguro": 0.01
+ },
+ "altura": {
+  "lo": 2,
+  "hi": 15.2,
+  "probado": true,
+  "seguro": 30
+ },
+ "muelles": {
+  "lo": 10,
+  "hi": 684.0,
+  "probado": true,
+  "seguro": 3000
+ }
+}

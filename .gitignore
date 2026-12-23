@@ -1,0 +1,19 @@
+# Configuración de cada persona
+config.ini
+
+# Datos que crea el taller (copias de seguridad, copia original del juego, fotos, estado)
+datos/copias/
+datos/original/
+datos/fotos/
+datos/fabrica.json
+datos/camara.json
+datos/policia.txt
+
+# Programas compilados (se hacen con ./instalar.sh)
+taller/trucos/*.exe
+
+# Basura de herramientas
+__pycache__/
+.ruff_cache/
+.impeccable/
+*.pyc

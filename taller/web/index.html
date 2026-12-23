@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller NFS · estadísticas</title>
+<style>
+/* Flexoki oscuro + acento naranja (como la maqueta aprobada) */
+:root{--fondo:#100F0F;--superficie:#1C1B1A;--borde:#282726;--borde2:#343331;--texto:#CECDC3;--texto-suave:#878580;--texto-medio:#B7B5AC;
+  --acento:#DA702C;--acento-claro:#EC8B49;--exito:#879A39;--aviso:#D0A215;--peligro:#D14D41}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--fondo);color:var(--texto);font:15px/1.4 Inter,system-ui,sans-serif}
+.num{font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default;filter:grayscale(1)}
+.app{height:100%;display:flex;flex-direction:column}
+header{min-height:52px;flex-shrink:0;display:flex;align-items:center;gap:16px;padding:0 20px;border-bottom:1px solid var(--borde);background:var(--superficie)}
+h1{margin:0;font-size:16px;font-weight:600;white-space:nowrap}@media (max-width:900px){h1 span{display:none}}h1 span{font-weight:400;color:var(--texto-suave)}
+.estado{margin-left:auto;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--borde);font-size:13px}
+.punto{width:8px;height:8px;border-radius:50%;background:var(--texto-suave)}
+.cuerpo{flex:1;min-height:0;display:flex}
+nav{width:270px;flex-shrink:0;border-right:1px solid var(--borde);display:flex;flex-direction:column;padding:16px 12px;gap:12px}
+.etq{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--texto-suave);padding:0 4px}
+input[type=search]{height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--borde2);background:var(--superficie);color:var(--texto);font:inherit;font-size:14px}
+.lista{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.coche{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 8px;border-radius:10px;border:0;text-align:left;color:var(--texto);background:transparent}
+.coche:hover{background:#1C1B1A}.coche[aria-current=true]{background:var(--borde)}
+.mini{width:44px;height:30px;border-radius:6px;object-fit:cover;flex-shrink:0;background:var(--borde2)}
+.mini.vacia{display:grid;place-items:center;font-size:10px;color:var(--texto-suave)}
+.coche .t{display:flex;flex-direction:column;min-width:0}.coche .n{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coche .m{font-size:12px;color:var(--texto-suave)}
+.chip{margin-left:auto;flex-shrink:0;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:#DA702C26;color:var(--acento-claro)}
+.ficha{width:330px;flex-shrink:0;padding:20px;display:flex;flex-direction:column;gap:14px;border-right:1px solid var(--borde);overflow:auto}
+.foto{width:290px;height:200px;border-radius:16px;object-fit:cover;display:block;background:var(--superficie)}
+.foto.vacia{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--texto-suave);font-size:13px;text-align:center;padding:16px;border:1px dashed var(--borde2)}
+h2{margin:0;font-size:21px;font-weight:700;line-height:1.2}
+.sub{margin:0;font-size:13px;color:var(--texto-suave)}
+.botones{display:flex;flex-wrap:wrap;gap:8px}
+.b2{height:40px;padding:0 14px;border-radius:10px;border:1px solid #403E3C;background:transparent;color:var(--texto);font-size:14px;font-weight:500}
+.b2:hover:not(:disabled){background:var(--superficie)}
+.b1{height:44px;padding:0 22px;border-radius:12px;border:0;background:var(--acento);color:#100F0F;font-size:14px;font-weight:700}
+.nota{font-size:13px;color:var(--texto-suave);margin:0}
+.aviso{font-size:13px;padding:10px 12px;border-radius:10px;background:var(--superficie);border-left:3px solid var(--aviso)}
+main{flex:1;min-width:0;padding:20px 24px;display:flex;flex-direction:column;overflow:auto}
+.grupo{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--texto-suave);margin:24px 0 0}
+.cab{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}.cab h2{font-size:18px;font-weight:600}
+.fila{display:grid;grid-template-columns:180px minmax(0,1fr) 240px;gap:20px;align-items:center;padding:12px 0;border-bottom:1px solid var(--borde)}
+.fila label{display:flex;flex-direction:column;gap:2px}.fila label b{font-size:15px;font-weight:500}.fila label span{font-size:12px;color:var(--texto-suave)}
+.val{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.val .nv{font-size:16px;font-weight:600}.val .nv.cambia{color:var(--acento-claro)}
+.val small{font-size:12px;color:var(--texto-suave)}
+.barra{position:relative;display:flex;align-items:center}
+.marca{position:absolute;top:-9px;width:2px;height:8px;margin-left:-1px;border-radius:1px;pointer-events:auto}
+.marca.m1{background:var(--aviso)}.marca.m2{background:var(--texto-suave)}.marca.m3{background:var(--peligro);margin-left:-2px}
+.rayas{display:inline-block;width:22px;height:6px;border-radius:3px;margin-left:8px;background:repeating-linear-gradient(-45deg,var(--borde2) 0 3px,transparent 3px 6px)}
+.leyenda{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.leyenda .marca{position:static;display:inline-block;margin:0 0 0 8px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;background:var(--borde2);outline:none;margin:0}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--acento);border:3px solid var(--fondo);cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--acento);border:3px solid var(--fondo);cursor:pointer}
+footer{height:76px;flex-shrink:0;display:flex;align-items:center;gap:16px;padding:0 24px;border-top:1px solid var(--borde);background:var(--superficie)}
+footer .r{display:flex;flex-direction:column;gap:3px;min-width:0}footer .r b{font-size:14px}footer .r span{font-size:13px;color:var(--texto-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:760px}
+footer .acc{margin-left:auto;display:flex;gap:12px}
+dialog{border:1px solid var(--borde2);border-radius:16px;background:var(--superficie);color:var(--texto);padding:24px;max-width:520px}
+dialog::backdrop{background:#100F0Fcc}dialog h3{margin:0 0 12px;font-size:18px}dialog ul{margin:0 0 16px;padding-left:20px;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);padding:10px 16px;border-radius:12px;background:var(--borde);font-size:14px;max-width:640px;display:none}
+.toast.err{border-left:3px solid var(--peligro)}.toast.ok{border-left:3px solid var(--exito)}
+.cargando{color:var(--texto-suave);padding:20px}
+.der{flex:1;min-width:0;display:flex}
+/* ventana estrecha (media pantalla): la foto arriba y las barras debajo, todo con una sola barra de desplazamiento */
+@media (max-width:1180px){.der{flex-direction:column;overflow:auto}.ficha{width:auto;border-right:0;border-bottom:1px solid var(--borde);overflow:visible}
+  main{overflow:visible}.fila{grid-template-columns:minmax(0,1fr) auto;gap:8px 16px}.fila input{grid-column:1/-1;grid-row:2}.foto{width:100%;max-width:420px;height:auto;aspect-ratio:3/2}}
+@media (max-width:760px){nav{width:200px}footer{height:auto;flex-wrap:wrap;padding:12px 16px}footer .acc{margin-left:0}}
+/* pestañas y herramientas */
+.tabs{display:flex;gap:4px;margin-left:12px}
+.lote{display:flex;align-items:center;gap:8px;margin-left:auto;padding:4px 12px;border:1px solid var(--borde2);border-radius:999px;background:var(--superficie);font-size:13px}
+.lote[hidden]{display:none}.lote progress{width:120px;height:6px;accent-color:var(--acento)}
+.lote+.estado{margin-left:12px}
+.tab{height:36px;padding:0 14px;border-radius:10px;border:0;background:transparent;color:var(--texto-suave);font-size:14px;font-weight:600}
+.tab[aria-selected=true]{background:var(--borde);color:var(--texto)}
+#herr{flex:1;min-height:0;overflow:auto;padding:24px;display:none}
+.app.h .cuerpo,.app.h footer{display:none}.app.h #herr{display:block}
+.apartado{max-width:980px;margin:0 auto 32px}
+.apartado>h2{font-size:20px;display:flex;align-items:center;gap:10px}
+.apartado>p{margin:6px 0 16px;color:var(--texto-suave);font-size:14px}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--borde)}
+.pill.si{background:#879A3926;color:var(--exito)}.pill.no{background:#D14D4126;color:var(--peligro)}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.tarjeta{background:var(--superficie);border:1px solid var(--borde);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.tarjeta h3{margin:0;font-size:16px}.tarjeta p{margin:0;font-size:13px;color:var(--texto-suave)}
+.tarjeta .fila2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tarjeta input[type=number],.tarjeta select{height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--borde2);background:var(--fondo);color:var(--texto);font:inherit;min-width:0;flex:1}
+.b2.act{border-color:var(--acento);color:var(--acento-claro)}
+.op{display:grid;grid-template-columns:minmax(0,1fr) 220px 70px;gap:16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--borde)}
+.op b{font-size:14px;font-weight:500;display:block}.op span{font-size:12px;color:var(--texto-suave)}
+.op .v{text-align:right;font-weight:600}.op .v.cambia{color:var(--acento-claro)}
+.op input[type=checkbox]{width:22px;height:22px;accent-color:var(--acento);justify-self:start}
+.pie{display:flex;gap:12px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+@media (max-width:760px){.op{grid-template-columns:minmax(0,1fr) auto}.op .ctl{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#DA702C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14l-1.5-5.5A2 2 0 0 0 15.6 10H8.4a2 2 0 0 0-1.9 1.5Z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>
+    <h1>Taller <span>· NFS Most Wanted</span></h1>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tCoches" aria-selected="true" type="button">Coches</button>
+      <button class="tab" role="tab" id="tHerr" aria-selected="false" type="button">Herramientas</button>
+    </div>
+    <div class="lote" id="lote" role="status" hidden><b id="loteT"></b><progress id="loteB" max="1" value="0"></progress><span class="num" id="loteN"></span></div>
+    <div class="estado" role="status"><span class="punto" id="punto"></span><span id="estado">Mirando si el juego está abierto…</span></div>
+  </header>
+  <div class="cuerpo">
+    <nav aria-label="Coches">
+      <label class="etq" for="buscar">Coches <span id="cuantos" class="num"></span></label>
+      <input id="buscar" type="search" placeholder="Buscar coche…" autocomplete="off">
+      <div class="lista" id="lista"><p class="cargando">Leyendo los coches del juego…</p></div>
+    </nav>
+    <div class="der">
+      <section class="ficha" id="ficha"></section>
+      <main id="stats"><p class="cargando">Elige un coche.</p></main>
+    </div>
+  </div>
+  <footer>
+    <div class="r"><b id="resT">Sin cambios</b><span id="resD">Mueve una barra para cambiar este coche.</span></div>
+    <div class="acc">
+      <button class="b2" id="mejor" type="button" disabled title="Velocidad y manejo a lo más alto seguro, sin carga ni resistencia aerodinámica. No guarda: revisa y pulsa Guardar cambios.">Mejor versión</button>
+      <button class="b2" id="fabrica" type="button" disabled>Volver a fábrica</button>
+      <button class="b1" id="guardar" type="button" disabled>Guardar cambios</button>
+    </div>
+  </footer>
+<div id="herr" role="tabpanel" aria-labelledby="tHerr">
+  <section class="apartado">
+    <h2>Con el juego abierto <span class="pill" id="hVivoE">…</span></h2>
+    <p>Se nota al momento, sin salir. No cambia archivos: al cerrar el juego todo vuelve a como estaba.</p>
+    <div class="tarjetas">
+      <div class="tarjeta"><h3>Dinero</h3><p>Pone el dinero de tu carrera en la cantidad que digas.</p>
+        <div class="fila2"><input id="hDinero" type="number" min="0" max="99999999" step="1000" value="9999999" aria-label="Dinero"><button class="b2 vivo" id="hDineroB" type="button">Poner</button></div>
+        <p class="num" id="hDineroA"></p></div>
+      <div class="tarjeta"><h3>Desbloquear todo</h3><p>Todos los coches y piezas en la tienda. Sal y vuelve a entrar en la tienda para verlo.</p>
+        <div class="fila2"><button class="b2 vivo" id="hDesSi" type="button">Desbloquear</button><button class="b2 vivo" id="hDesNo" type="button">Volver a bloquear</button></div></div>
+      <div class="tarjeta"><h3>Velocidad del juego (solo ahora)</h3><p>Cámara lenta o todo acelerado, al momento. Al cerrar el juego vuelve a 1 (normal).</p>
+        <div class="fila2"><input id="hVel" type="range" min="0.2" max="3" step="0.05" value="1" aria-label="Velocidad del juego"><b class="num" id="hVelV">1,00</b></div>
+        <div class="fila2"><button class="b2 vivo" id="hVelB" type="button">Aplicar</button><button class="b2 vivo" id="hVelN" type="button">Normal</button></div></div>
+    </div>
+  </section>
+  <section class="apartado">
+    <h2>Con el juego cerrado <span class="pill" id="hArchE">…</span></h2>
+    <p>Cambia los archivos del juego, con copia de seguridad antes. Se nota la próxima vez que abras el juego.</p>
+    <h3 class="grupo">Si algo va mal</h3>
+    <div class="tarjeta" style="margin-top:12px"><p><b>Volver todo a la normalidad</b>: deja el juego entero como viene (todos los coches, nitro, cámara, persecuciones y opciones). Tu partida y tu dinero no se tocan. Tarda ~1 min y hace copia de seguridad antes.</p>
+      <div class="fila2"><button class="b2 arch" id="hFabT" type="button">Volver todo a la normalidad</button></div></div>
+    <h3 class="grupo">Persecuciones</h3>
+    <div class="tarjetas" id="hPol"></div>
+    <h3 class="grupo">Modos locos para un coche</h3>
+    <div class="tarjeta" style="margin-top:12px"><p>Elige el coche y un modo. Se guarda al momento (con copia). Para deshacerlo: pestaña Coches → «Volver a fábrica» de ese coche (la marcha atrás se quita pulsándola otra vez).</p>
+      <div class="fila2"><select id="hCoche" aria-label="Coche"></select></div>
+      <div class="fila2" id="hModos"></div></div>
+    <h3 class="grupo">Cámara</h3>
+    <div class="tarjeta" style="margin-top:12px"><p>Para las cámaras de detrás del coche (lejana, cercana, derrape y persecución). 1 = normal.</p>
+      <div class="op"><div><b>Ángulo de visión</b><span>Más abierto = se nota más la velocidad.</span></div><div class="ctl"><input class="arch" type="range" data-cam="fov" min="0.3" max="3" step="0.05" aria-label="Ángulo de visión"></div><div class="v num" id="c-fov"></div></div>
+      <div class="op"><div><b>Distancia</b><span>Más = la cámara va más lejos del coche.</span></div><div class="ctl"><input class="arch" type="range" data-cam="distancia" min="0.3" max="3" step="0.05" aria-label="Distancia"></div><div class="v num" id="c-distancia"></div></div>
+      <div class="op"><div><b>Altura</b><span>Más = se ve el coche desde más arriba.</span></div><div class="ctl"><input class="arch" type="range" data-cam="altura" min="0.3" max="3" step="0.05" aria-label="Altura"></div><div class="v num" id="c-altura"></div></div>
+      <div class="fila2"><button class="b2 arch" id="hCamN" type="button">Normal</button><button class="b1 arch" id="hCamG" type="button">Guardar cámara</button></div></div>
+    <h3 class="grupo">Todos en su mejor versión</h3>
+    <div class="tarjeta" style="margin-top:12px"><p>Pone cada coche en su «Mejor versión»: más rápido, con más agarre, sin derrapar ni volcar. Tarda ~1 hora; no abras el juego mientras. Se deshace con «Volver todo a la normalidad».</p>
+      <div class="fila2"><button class="b1 arch" id="hMejorT" type="button">Mejor versión a todos</button></div>
+      <p class="num" id="hMejorE"></p></div>
+    <h3 class="grupo">Todos los coches iguales</h3>
+    <div class="tarjeta" style="margin-top:12px"><p>Copia las estadísticas de un coche a TODOS los demás: así solo cuenta cómo conduces. Tarda ~1 hora (cada coche con su copia). Se deshace con «Volver todo a la normalidad».</p>
+      <div class="fila2"><select id="hModelo" aria-label="Coche modelo"></select><button class="b2 arch" id="hIgualar" type="button">Igualar todos a este</button></div>
+      <p class="num" id="hIgualarE"></p></div>
+    <div id="hOps"></div>
+    <div class="pie"><button class="b2 arch" id="hOpsN" type="button">Todo como viene el juego</button><button class="b1 arch" id="hOpsG" type="button" disabled>Guardar opciones</button></div>
+  </section>
+</div>
+</div>
+<dialog id="conf">
+  <h2 style="font-size:18px;margin:0 0 12px"><span id="confH">¿Guardar estos cambios en </span><span id="confN"></span>?</h2>
+  <ul id="confL"></ul>
+  <p class="nota">Antes se guarda una copia de los archivos. Lo verás la próxima vez que abras el juego.</p>
+  <div class="botones" style="justify-content:flex-end;margin-top:16px">
+    <button class="b2" id="confNo" type="button">Seguir editando</button>
+    <button class="b1" id="confSi" type="button">Guardar cambios</button>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="alert"></div>
+<script>
+const $ = (s) => document.querySelector(s);
+const es = (n, d = 0) => n.toLocaleString('es', { minimumFractionDigits: d, maximumFractionDigits: d });
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// rango de cada barra relativo al valor de fábrica
+const DEF = [
+  { g: 'Motor', k: 'potencia', t: 'Fuerza del motor', h: 'Par máximo (sube en proporción toda la curva)', lo: .5, hi: 2.5, paso: 1, f: (v, a) => es(v) + ' Nm · ≈' + es(cv(v, a)) + ' CV' },
+  { g: 'Motor', k: 'rpm', t: 'Revoluciones máx.', h: 'Corte del motor', lo: .7, hi: 1.5, paso: 100, f: (v) => es(v) + ' rpm' },
+  { g: 'Motor', k: 'nitro', t: 'Nitro', h: 'Empuje del nitro', lo: 0, hi: 3, paso: .05, f: (v) => '×' + es(v, 2) },
+  { g: 'Motor', k: 'peso', t: 'Peso', h: 'Menos peso, más aceleración', lo: .6, hi: 1.5, paso: 10, f: (v) => es(v) + ' kg' },
+  { g: 'Agarre y frenos', k: 'agarre', t: 'Agarre', h: 'Ruedas delante y detrás', lo: .5, hi: 2.5, paso: .01, f: (v) => es(v, 2) },
+  { g: 'Agarre y frenos', k: 'direccion', t: 'Dirección', h: 'Cuánto giran las ruedas', lo: .5, hi: 2, paso: .05, f: (v) => es(v, 2) },
+  { g: 'Agarre y frenos', k: 'frenos', t: 'Frenos', h: 'Fuerza de frenado', lo: .5, hi: 3, paso: 5, f: (v) => es(v) },
+  { g: 'Agarre y frenos', k: 'freno_mano', t: 'Freno de mano', h: 'Más fuerte, derrapa antes', lo: .3, hi: 3, paso: 5, f: (v) => es(v) },
+  { g: 'Aire', k: 'aire', t: 'Resistencia del aire', h: 'Menos resistencia, más velocidad punta', lo: .3, hi: 2, paso: .01, f: (v) => es(v, 2) },
+  { g: 'Aire', k: 'carga', t: 'Carga aerodinámica', h: 'Pega el coche al suelo a mucha velocidad', lo: 0, hi: 4, paso: .01, f: (v) => es(v, 2) },
+  { g: 'Transmisión', k: 'marcha_final', t: 'Marcha final', h: 'Más alta acelera más; más baja da más velocidad punta', lo: .6, hi: 1.6, paso: .01, f: (v) => es(v, 2) },
+  { g: 'Transmisión', k: 'traccion', t: 'Tracción', h: 'Trasera, 4×4 o delantera', abs: [0, 1], paso: .05, f: (v) => v <= .02 ? 'Trasera' : v >= .98 ? 'Delantera' : '4×4 · ' + Math.round(v * 100) + ' % delante' },
+  { g: 'Transmisión', k: 'cambio', t: 'Cambio de marcha', h: 'Segundos que tarda; menos es más rápido', lo: .2, hi: 2, paso: .01, f: (v) => es(v, 2) + ' s' },
+  { g: 'Suspensión', k: 'altura', t: 'Altura', h: 'Distancia al suelo', lo: .5, hi: 1.5, paso: .25, f: (v) => es(v, 2) + ' cm' },
+  { g: 'Suspensión', k: 'muelles', t: 'Dureza de los muelles', h: 'Más duros, se inclina menos en curva', lo: .3, hi: 3, paso: 5, f: (v) => es(v) },
+];
+const vis = () => DEF.filter((d) => datos && datos.ahora[d.k] != null);  // ajustes que este coche tiene
+let coches = [], sel = null, datos = null, nuevo = null, enuso = null;
+const cv = (pot, a) => a && a.curva ? Math.round(a.cv * pot / a.potencia) : 0;
+
+async function api(url, opts) {
+  let r; try { r = await fetch(url, opts); } catch (e) { return { error: 'Se cortó la conexión con el taller. Recarga la página y mira si el cambio quedó guardado.' }; }
+  const j = await r.json().catch(() => ({ error: 'Respuesta rara del programa.' }));
+  if (!r.ok && !j.error) j.error = 'Error ' + r.status; return j;
+}
+function aviso(txt, tipo = 'ok') {
+  const t = $('#toast'); t.textContent = txt; t.className = 'toast ' + tipo; t.style.display = 'block';
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => (t.style.display = 'none'), tipo === 'err' ? 8000 : 4000);
+}
+async function cargarCoches() {
+  coches = await api('/api/coches');
+  if (coches.error) { $('#lista').innerHTML = '<p class="cargando">' + esc(coches.error) + '</p>'; return; }
+  $('#cuantos').textContent = '· ' + coches.length;
+  pintarLista();
+  if (!sel || !coches.find((c) => c.id === sel)) elegir((coches.find((c) => c.fe === enuso) || coches[0]).id);
+  else pintarFicha();
+}
+function pintarLista() {
+  const q = $('#buscar').value.trim().toLowerCase();
+  $('#lista').innerHTML = coches.filter((c) => !q || (c.nombre + ' ' + c.modelo + ' ' + c.marca).toLowerCase().includes(q)).map((c) => `
+    <button class="coche" type="button" data-id="${c.id}" aria-current="${c.id === sel}">
+      ${c.foto ? `<img class="mini" alt="" src="/foto/${c.modelo}.jpg?v=${c.foto}">` : '<span class="mini vacia">sin foto</span>'}
+      <span class="t"><span class="n">${esc(c.nombre)}</span><span class="m">${esc(c.marca)}</span></span>
+      ${c.fe === enuso ? '<span class="chip">En uso</span>' : ''}
+    </button>`).join('') || '<p class="cargando">Ningún coche se llama así.</p>';
+}
+$('#lista').addEventListener('click', (e) => { const b = e.target.closest('.coche'); if (b) elegir(b.dataset.id); });
+$('#buscar').addEventListener('input', pintarLista);
+
+async function elegir(id) {
+  if (nuevo && sel && cambios().length && !confirm('Hay cambios sin guardar en este coche. ¿Descartarlos?')) return;
+  sel = id; datos = null; nuevo = null; pintarLista(); pintarFicha();
+  $('#stats').innerHTML = '<p class="cargando">Leyendo las estadísticas…</p>';
+  const d = await api('/api/coche/' + id);
+  if (sel !== id) return;
+  if (d.error) { $('#stats').innerHTML = '<p class="cargando">' + esc(d.error) + '</p>'; return; }
+  datos = d; nuevo = { ...d.ahora }; pintarStats();
+}
+function pintarFicha() {
+  const c = coches.find((x) => x.id === sel); if (!c) return;
+  const usado = coches.find((x) => x.fe === enuso);
+  const esEste = usado && usado.id === c.id;
+  $('#ficha').innerHTML = `
+    ${c.foto ? `<img class="foto" alt="${esc(c.nombre)} en el juego" src="/foto/${c.modelo}.jpg?v=${c.foto}">`
+             : `<div class="foto vacia"><b>Sin foto todavía</b>La foto se saca del juego, en Refugio → Selección de coche.</div>`}
+    <div><h2>${esc(c.nombre)}</h2><p class="sub">Nombre interno: <span class="num" style="color:var(--texto)">${esc(c.modelo)}</span> · ${esc(c.marca)}</p></div>
+    ${c.policia ? '<p class="aviso">Es un coche de policía: los policías del juego usan los mismos datos. Si lo cambias, también cambian ellos.</p>' : ''}
+    <div class="botones">
+      <button class="b2" id="bFoto" type="button" ${esEste ? '' : 'disabled'}>${c.foto ? 'Tomar otra foto' : 'Hacer foto'}</button>
+      <button class="b2" id="bDeshacer" type="button" ${c.foto ? '' : 'disabled'}>${c.historial ? 'Deshacer foto' : 'Quitar foto'}</button>
+    </div>
+    ${esEste ? '<p class="nota">El juego muestra este coche. La foto se saca de la ventana del juego sin cambiar de ventana, aunque esté en otro escritorio.</p>'
+      : `<p class="aviso">${enuso === null ? 'Abre el juego y carga tu partida para hacer fotos.' : 'Para hacerle foto, ve en el juego a Refugio → Selección de coche y pasa con las flechas hasta este coche.' + (usado ? ' Ahora usas: ' + esc(usado.nombre) + '.' : '')}</p>`}`;
+  $('#bFoto').onclick = hacerFoto; $('#bDeshacer').onclick = () => confirm('¿Quitar la foto actual de este coche? Vuelve la anterior, si la hay.') && deshacerFoto();
+}
+async function hacerFoto() {
+  const b = $('#bFoto'); b.disabled = true; b.textContent = 'Sacando la foto…';
+  const r = await api('/api/foto', { method: 'POST', body: '{}' });
+  if (r.error) aviso(r.error, 'err'); else aviso('Foto guardada: ' + r.nombre);
+  await cargarCoches(); if (r.id && r.id !== sel) elegir(r.id);
+}
+async function deshacerFoto() {
+  const c = coches.find((x) => x.id === sel);
+  const r = await api('/api/foto/' + sel + '/deshacer', { method: 'POST', body: '{}' });
+  if (r.error) aviso(r.error, 'err'); else aviso(r.queda ? 'Vuelve la foto anterior de ' + c.nombre : c.nombre + ' se queda sin foto');
+  cargarCoches();
+}
+// tope que tenía la barra antes (marca 2): relativo al valor de fábrica
+function topeViejo(d) {
+  const fab = datos.fabrica[d.k] || datos.ahora[d.k] || 1;
+  return Math.max(fab * d.hi, d.k === 'nitro' ? 3 : 0);
+}
+// la barra va del mínimo al límite que aguanta el juego (marca 3 = el final)
+function rango(d) {
+  if (d.abs) return d.abs;
+  const l = datos.limites[d.k], a = datos.ahora[d.k];  // si el coche ya pasa del límite, la barra llega hasta su valor
+  return [Math.min(Math.ceil(l.lo / d.paso) * d.paso, a), Math.max(Math.floor(l.tope / d.paso) * d.paso, a)];
+}
+// Escala en dos tramos: del mínimo al tope anterior, normal (80 % de la barra); de ahí al límite, cada vez más comprimida
+// (crece en proporción), así el final lejano no aplasta las marcas y se nota que el último tramo es mucho más grande.
+const PASOS = 1000, CORTE = .8;
+function escala(d) {
+  const [mn, mx] = rango(d), t = Math.min(Math.max(topeViejo(d), mn), mx);
+  const lin = d.abs || !Number.isFinite(t) || t >= mx || t <= mn;  // rango fijo o sin tramo largo: barra normal
+  const aValor = (u) => { u /= PASOS;  // posición 0..1 → valor
+    if (lin) return mn + u * (mx - mn);
+    if (u <= CORTE) return mn + u / CORTE * (t - mn);
+    const w = (u - CORTE) / (1 - CORTE);
+    return t > 0 ? t * Math.pow(mx / t, w) : t + w * (mx - t);
+  };
+  const aPos = (v) => { v = Math.min(mx, Math.max(mn, v)); let u;
+    if (lin) u = (v - mn) / (mx - mn || 1);
+    else if (v <= t) u = (v - mn) / (t - mn || 1) * CORTE;
+    else u = CORTE + (1 - CORTE) * (t > 0 ? Math.log(v / t) / Math.log(mx / t) : (v - t) / (mx - t));
+    return u * PASOS;
+  };
+  const redondo = (v) => Math.min(mx, Math.max(mn, Math.round(v / d.paso) * d.paso));
+  return { mn, mx, lin, aValor: (u) => redondo(aValor(u)), aPos };
+}
+function marcas(d, e) {
+  const pos = (v) => e.aPos(v) / PASOS * 100;
+  const m = datos.mejorado && datos.mejorado[d.k], l = datos.limites[d.k];
+  return (m != null ? `<i class="marca m1" style="left:${pos(m)}%" title="Máximo del juego con el coche mejorado: ${d.f(m, datos.ahora)}"></i>` : '') +
+    `<i class="marca m3" style="left:100%" title="Límite del juego: ${d.f(e.mx, datos.ahora)}${l.probado ? '' : ' (sin probar todavía)'}"></i>`;
+}
+function pintarStats() {
+  $('#stats').innerHTML = `<div class="cab"><h2>Estadísticas</h2><span class="nota">nuevo · <span style="color:var(--texto)">ahora</span> · de fábrica</span></div>
+    <p class="nota leyenda"><i class="marca m1"></i> máximo con el coche mejorado <i class="marca m3"></i> límite del juego (final de la barra) <span class="rayas"></span> al final de la barra, cada movimiento sube más</p>` +
+    vis().map((d, i, l) => { const e = escala(d), mx = e.mx; return (i === 0 || l[i - 1].g !== d.g ? `<h3 class="grupo">${d.g}</h3>` : '') + `
+    <div class="fila">
+      <label for="s-${d.k}"><b>${d.t}</b><span>${d.h}</span></label>
+      <div class="barra${e.lin ? '' : ' larga'}"><input id="s-${d.k}" data-k="${d.k}" type="range" min="0" max="${PASOS}" step="1" value="${e.aPos(nuevo[d.k])}" aria-valuetext="${esc(d.f(nuevo[d.k], datos.ahora))}">${marcas(d, e)}</div>
+      <div class="val"><span class="nv num" id="v-${d.k}"></span><small class="num"><span style="color:var(--texto-medio)">ahora ${d.f(datos.ahora[d.k], datos.ahora)}</span> · fábrica ${d.f(datos.fabrica[d.k], datos.fabrica)}</small></div>
+    </div>`; }).join('') +
+    `<p class="nota" style="margin-top:12px">Los CV son aproximados (calculados de la curva del motor). Cada cambio se aplica igual al coche de serie y al coche con todas las mejoras.</p>`;
+  $('#stats').querySelectorAll('input[type=range]').forEach((i) => i.addEventListener('input', () => { const d = DEF.find((x) => x.k === i.dataset.k); nuevo[d.k] = escala(d).aValor(Number(i.value)); actualizar(); }));
+  actualizar();
+}
+function cambios() {
+  if (!datos || !nuevo) return [];
+  return vis().filter((d) => Math.abs(nuevo[d.k] - datos.ahora[d.k]) > 1e-6).map((d) => d.t + ': ' + d.f(datos.ahora[d.k], datos.ahora) + ' → ' + d.f(nuevo[d.k], datos.ahora));
+}
+function actualizar() {
+  vis().forEach((d) => {
+    const i = $('#s-' + d.k), v = $('#v-' + d.k); if (!i) return;
+    const e = escala(d), pct = e.aPos(nuevo[d.k]) / PASOS * 100, c = CORTE * 100;
+    i.style.background = e.lin ? `linear-gradient(to right, var(--acento) ${pct}%, var(--borde2) ${pct}%)`
+      : `linear-gradient(to right, var(--acento) ${pct}%, transparent ${pct}%), linear-gradient(to right, var(--borde2) ${c}%, transparent ${c}%), repeating-linear-gradient(-45deg, var(--borde2) 0 3px, transparent 3px 6px)`;
+    i.setAttribute('aria-valuetext', d.f(nuevo[d.k], datos.ahora));
+    v.textContent = d.f(nuevo[d.k], datos.ahora); v.classList.toggle('cambia', Math.abs(nuevo[d.k] - datos.ahora[d.k]) > 1e-6);
+  });
+  const c = cambios();
+  $('#resT').textContent = c.length ? c.length + (c.length === 1 ? ' cambio sin guardar' : ' cambios sin guardar') : 'Sin cambios';
+  $('#resD').textContent = c.length ? c.join(' · ') : 'Mueve una barra para cambiar este coche.';
+  $('#guardar').disabled = !c.length;
+  $('#mejor').disabled = !datos;
+  $('#fabrica').disabled = !datos || (!c.length && vis().every((d) => Math.abs(datos.ahora[d.k] - datos.fabrica[d.k]) < 1e-6) && String(datos.ahora.curva) === String(datos.fabrica.curva));
+}
+let modoFab = false;
+function abrirConf(fab) {
+  const c = coches.find((x) => x.id === sel); modoFab = fab;
+  $('#confN').textContent = c.nombre; $('#confH').textContent = fab ? '¿Dejar de fábrica el ' : '¿Guardar estos cambios en ';
+  $('#confL').innerHTML = fab ? '<li>Todos los valores vuelven a los de fábrica, también la curva del motor y las mejoras al máximo.</li>'
+    : cambios().map((x) => '<li>' + esc(x) + '</li>').join('');
+  $('#confSi').textContent = fab ? 'Volver a fábrica' : 'Guardar cambios';
+  $('#conf').showModal();
+}
+// «Mejor versión»: el programa calcula para ESTE coche lo ideal para llegar a ~500 km/h y seguir manejable (no guarda)
+$('#mejor').onclick = async () => {
+  const b = $('#mejor'); b.disabled = true; b.textContent = 'Calculando…';
+  const para = sel, r = await api('/api/ideal/' + para);
+  b.disabled = false; b.textContent = 'Mejor versión';
+  if (para !== sel) return;  // cambiaste de coche mientras calculaba: no mezclar
+  if (r.error) { aviso(r.error, 'err'); return; }
+  vis().forEach((d) => { if (r.nuevo[d.k] != null) { const e = escala(d); nuevo[d.k] = e.aValor(e.aPos(r.nuevo[d.k])); } });
+  nuevo._estable = true;  // al guardar, también el antiderrape
+  pintarStats();
+  aviso('Mejor versión: punta calculada ≈' + es(r.kmh) + ' km/h con todas las mejoras (sin probar en el juego). Al guardar se añade el antiderrape (más agarre atrás y más estabilidad). Revisa y pulsa «Guardar cambios» si te gusta.');
+};
+$('#fabrica').onclick = () => abrirConf(true);
+$('#guardar').onclick = () => abrirConf(false);
+$('#confNo').onclick = () => $('#conf').close();
+$('#confSi').onclick = async () => {
+  const b = $('#confSi'); b.disabled = true; b.textContent = 'Guardando y comprobando…';
+  const r = modoFab ? await api('/api/fabrica/' + sel, { method: 'POST', body: '{}' })
+    : await api('/api/guardar/' + sel, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(nuevo) });
+  b.disabled = false; $('#conf').close();
+  if (r.error) { aviso(r.error, 'err'); return; }
+  aviso('Guardado y comprobado. Copia de seguridad hecha. Abre el juego para notarlo.');
+  nuevo = null; elegir(sel);
+};
+async function mirarJuego() {
+  if (document.hidden) return;
+  const r = await api('/api/enuso');
+  const antes = enuso; enuso = r.estado === 'abierto' ? r.fe : null;
+  const usado = coches.find((x) => x.fe === enuso);
+  $('#punto').style.background = r.estado === 'abierto' ? 'var(--exito)' : r.estado === 'sinpartida' ? 'var(--aviso)' : 'var(--texto-suave)';
+  $('#estado').textContent = r.estado === 'abierto' ? 'Juego abierto · en pantalla: ' + (usado ? usado.nombre : 'coche desconocido')
+    : r.estado === 'sinpartida' ? 'Juego abierto · carga tu partida' : 'Juego cerrado';
+  if (antes !== enuso) { pintarLista(); pintarFicha(); }
+}
+cargarCoches().then(mirarJuego); setInterval(mirarJuego, 4000);
+// indicador de trabajos largos (mejor versión a todos, a la normalidad, igualar): en la cabecera, en las dos pestañas
+const LOTE = { '*mejor*': 'Mejor versión a todos', '*fabrica*': 'Volviendo todo a la normalidad' };
+let loteAntes = false;
+const minutos = (s) => s < 90 ? 'menos de 2 min' : '~' + Math.round(s / 60) + ' min';
+async function mirarLote() {
+  const l = await api('/api/lote'); if (l.error) return;
+  const n = (coches.find((c) => c.id === (l.actual || '').split(' ')[0]) || {}).nombre;
+  $('#lote').hidden = !l.corriendo;
+  if (l.corriendo) {
+    const pasado = Date.now() / 1000 - l.inicio, falta = l.hechos ? pasado / l.hechos * (l.total - l.hechos) : null;
+    $('#loteT').textContent = (LOTE[l.modelo] || 'Igualando coches') + (n ? ' · ' + n + ((l.actual || '').includes('2.º') ? ' (2.º intento)' : '') : l.actual ? ' · ' + l.actual : '');
+    $('#loteB').value = l.total ? l.hechos / l.total : 0;
+    $('#loteN').textContent = `${l.hechos} de ${l.total}${l.modelo === '*fabrica*' ? ' pasos' : ''} · ${Math.round(100 * l.hechos / (l.total || 1))} %` + (falta != null ? ' · faltan ' + minutos(falta) : '');
+  } else if (loteAntes) {  // acaba de terminar
+    const mal = l.fallos.length;
+    if (l.modelo === '*fabrica*') aviso(mal ? 'No pude volver a la normalidad: ' + (l.motivos.todo || '') : 'Listo: todo el juego está como viene.', mal ? 'err' : 'ok');
+    else aviso(`Terminado: ${l.hechos - mal} coches bien` + (mal ? `; fallaron: ${l.fallos.join(', ')}` : '.'), mal ? 'err' : 'ok');
+    if ($('.app').classList.contains('h')) cargarHerr(); else if (sel && !nuevo) elegir(sel);  // sin pisar lo que estés editando
+  }
+  loteAntes = l.corriendo;
+}
+mirarLote(); setInterval(mirarLote, 3000);
+
+// ---------- pestaña Herramientas ----------
+let herr = null, ops = null;
+const POL = { normal: ['Normal', 'Como viene el juego.'], tranquila: ['Tranquila', 'Menos policías, sin bloqueos y escapas antes.'],
+  kamikaze: ['Kamikaze', 'Más policías, salen más rápido, siempre bloqueos y van a por ti.'], eterna: ['Eterna', 'Casi imposible escapar: la persecución no se acaba.'] };
+const MODN = { cohete: 'Cohete', hielo: 'Hielo', choque: 'Autos de choque', lunar: 'Gravedad lunar', reversa: 'Marcha atrás rápida (sí/no)' };
+let cam = null;
+function pestaña(h) {
+  $('.app').classList.toggle('h', h); $('#tCoches').setAttribute('aria-selected', !h); $('#tHerr').setAttribute('aria-selected', h);
+  if (h) cargarHerr();
+}
+$('#tCoches').onclick = () => pestaña(false); $('#tHerr').onclick = () => pestaña(true);
+async function cargarHerr() {
+  const r = await api('/api/herr'); if (r.error) { aviso(r.error, 'err'); return; }
+  herr = r; ops = { ...r.opciones }; cam = { ...r.camara }; pintarHerr();
+  if (r.igualar.corriendo) setTimeout(() => $('.app').classList.contains('h') && cargarHerr(), 5000);
+}
+function pintarHerr() {
+  const ab = herr.vivo.abierto;
+  $('#hVivoE').textContent = ab ? 'Juego abierto: disponible' : 'Abre el juego para usarlo'; $('#hVivoE').className = 'pill ' + (ab ? 'si' : 'no');
+  $('#hArchE').textContent = ab ? 'Cierra el juego para usarlo' : 'Juego cerrado: disponible'; $('#hArchE').className = 'pill ' + (ab ? 'no' : 'si');
+  document.querySelectorAll('.vivo').forEach((b) => (b.disabled = !ab));
+  $('#hDineroA').textContent = ab && herr.vivo.dinero != null ? 'Ahora: ' + es(herr.vivo.dinero) + ' $' : '';
+  if (ab && herr.vivo.velocidad != null) { $('#hVel').value = herr.vivo.velocidad; $('#hVelV').textContent = es(herr.vivo.velocidad, 2); }
+  $('#hPol').innerHTML = Object.entries(POL).map(([k, [t, d]]) => `<div class="tarjeta"><h3>${t}</h3><p>${d}</p>
+    <div class="fila2"><button class="b2 arch${herr.policia === k ? ' act' : ''}" data-pol="${k}" type="button">${herr.policia === k ? 'Puesta ahora' : 'Poner'}</button></div></div>`).join('');
+  $('#hCoche').innerHTML = coches.map((c) => `<option value="${c.id}"${c.id === sel ? ' selected' : ''}>${esc(c.nombre)}</option>`).join('');
+  $('#hModelo').innerHTML = $('#hCoche').innerHTML;
+  document.querySelectorAll('[data-cam]').forEach((i) => (i.value = cam[i.dataset.cam])); pintarCam();
+  const ig = herr.igualar;
+  $('#hIgualarE').textContent = ig.corriendo ? `${ig.modelo === '*mejor*' ? 'Mejor versión' : ig.modelo === '*fabrica*' ? 'A la normalidad' : 'Igualando'}: ${ig.hechos} de ${ig.total} coches…` : ig.modelo === '*fabrica*' && !ig.corriendo ? (ig.fallos.length ? 'Última vez: no se pudo volver a la normalidad.' : 'Última vez: todo el juego volvió a la normalidad.') : ig.total ? `Última vez: ${ig.hechos} de ${ig.total} coches${ig.fallos.length ? ' · fallaron: ' + ig.fallos.join(', ') : ''}.` : '';
+  $('#hIgualarE').title = Object.entries(ig.motivos || {}).map(([c, m]) => c + ': ' + m).join('\n');  // por qué falló cada uno
+  $('#hMejorE').textContent = ig.modelo === '*mejor*' ? $('#hIgualarE').textContent : '';
+  $('#hModos').innerHTML = Object.entries(MODN).map(([k, t]) => `<button class="b2 arch" data-modo="${k}" type="button" title="${esc(herr.modos[k])}">${t}</button>`).join('');
+  const grupos = {}; Object.entries(herr.meta).forEach(([k, m]) => (grupos[m.grupo] = grupos[m.grupo] || []).push([k, m]));
+  $('#hOps').innerHTML = Object.entries(grupos).map(([g, l]) => `<h3 class="grupo">${esc(g)}</h3>` + l.map(([k, m]) => {
+    const ctl = m.tipo === 'si' ? `<input class="arch" type="checkbox" data-op="${k}" ${ops[k] ? 'checked' : ''} aria-label="${esc(m.titulo)}">`
+      : `<input class="arch" type="range" data-op="${k}" min="${m.min}" max="${m.max}" step="${m.tipo === 'int' ? 1 : (m.max - m.min) / 200}" value="${ops[k]}" aria-label="${esc(m.titulo)}">`;
+    return `<div class="op"><div><b>${esc(m.titulo)}</b><span>${esc(m.ayuda)} Normal: ${m.tipo === 'si' ? (m.fabrica ? 'sí' : 'no') : es(m.fabrica, m.tipo === 'int' ? 0 : 2)}.</span></div>
+      <div class="ctl">${ctl}</div><div class="v num" id="o-${k}"></div></div>`; }).join('')).join('');
+  document.querySelectorAll('.arch').forEach((b) => (b.disabled = ab || herr.igualar.corriendo));
+  pintarOps();
+}
+function pintarOps() {
+  let n = 0;
+  Object.entries(herr.meta).forEach(([k, m]) => { const v = ops[k], c = Math.abs(v - herr.opciones[k]) > 1e-9; n += c;
+    const e = $('#o-' + k); e.textContent = m.tipo === 'si' ? (v ? 'Sí' : 'No') : es(v, m.tipo === 'int' ? 0 : 2); e.classList.toggle('cambia', c); });
+  $('#hOpsG').disabled = herr.vivo.abierto || !n; $('#hOpsG').textContent = n ? `Guardar opciones (${n})` : 'Guardar opciones';
+}
+$('#hOps').oninput = (ev) => { const k = ev.target.dataset.op; if (!k) return;
+  ops[k] = ev.target.type === 'checkbox' ? (ev.target.checked ? 1 : 0) : Number(ev.target.value); pintarOps(); };
+$('#hOpsN').onclick = () => { Object.entries(herr.meta).forEach(([k, m]) => (ops[k] = m.fabrica)); pintarHerr(); aviso('Puesto todo como viene el juego. Pulsa «Guardar opciones».'); };
+async function hacer(b, txt, url, cuerpo, ok) {
+  const t = b.textContent; b.disabled = true; b.textContent = txt;
+  const r = await api(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
+  b.disabled = false; b.textContent = t;
+  if (r.error) { aviso(r.error, 'err'); return; }
+  aviso(ok); cargarHerr();
+}
+$('#hOpsG').onclick = (e) => { const c = {}; Object.keys(ops).forEach((k) => { if (Math.abs(ops[k] - herr.opciones[k]) > 1e-9) c[k] = ops[k]; });
+  hacer(e.target, 'Guardando…', '/api/opciones', c, 'Opciones guardadas (con copia). Se notan al abrir el juego.'); };
+$('#hPol').onclick = (e) => { const k = e.target.dataset.pol; if (!k) return;
+  hacer(e.target, 'Guardando y comprobando…', '/api/policia', { modo: k }, 'Persecución «' + POL[k][0] + '» guardada. Se nota al abrir el juego.'); };
+$('#hModos').onclick = (e) => { const k = e.target.dataset.modo; if (!k) return; const c = $('#hCoche').value, n = $('#hCoche').selectedOptions[0].textContent;
+  if (!confirm('¿Poner el modo «' + MODN[k] + '» al ' + n + '? Se guarda ahora mismo (con copia).')) return;
+  hacer(e.target, 'Guardando y comprobando…', '/api/modo/' + c, { modo: k }, 'Modo «' + MODN[k] + '» guardado en el ' + n + '. Se nota al abrir el juego.'); };
+function pintarCam() { Object.keys(cam).forEach((k) => { const e = $('#c-' + k); e.textContent = '×' + es(cam[k], 2); e.classList.toggle('cambia', Math.abs(cam[k] - herr.camara[k]) > 1e-9); }); }
+$('#herr').addEventListener('input', (e) => { const k = e.target.dataset.cam; if (k) { cam[k] = Number(e.target.value); pintarCam(); } });
+$('#hCamN').onclick = () => { Object.keys(cam).forEach((k) => (cam[k] = 1)); document.querySelectorAll('[data-cam]').forEach((i) => (i.value = 1)); pintarCam(); aviso('Cámara normal: pulsa «Guardar cámara».'); };
+$('#hCamG').onclick = (e) => hacer(e.target, 'Guardando y comprobando…', '/api/camara', cam, 'Cámara guardada. Se nota al abrir el juego.');
+$('#hFabT').onclick = (e) => { if (!confirm('¿Dejar TODO como viene el juego? Se quitan mejor versión, antiderrape, anti-volteo, nitro infinito, cámara, persecuciones, el ajuste de manejo y las opciones. Se hace copia de seguridad. Tarda ~2 min; no abras el juego mientras.')) return;
+  hacer(e.target, 'Empezando…', '/api/igualar', { modelo: '*fabrica*' }, 'Devolviendo todo el juego a la normalidad. Te aviso al terminar.'); };
+$('#hMejorT').onclick = (e) => { if (!confirm('¿Poner TODOS los coches en su mejor versión con antiderrape y anti-volteo? Tarda ~1 hora y no abras el juego mientras.')) return;
+  hacer(e.target, 'Empezando…', '/api/igualar', { modelo: '*mejor*' }, 'Poniendo todos los coches en su mejor versión. Puedes seguir aquí; te digo el avance.'); };
+$('#hIgualar').onclick = (e) => { const c = $('#hModelo').value, n = $('#hModelo').selectedOptions[0].textContent;
+  if (!confirm('¿Copiar las estadísticas del ' + n + ' a TODOS los demás coches? Tarda ~1 hora y no abras el juego mientras.')) return;
+  hacer(e.target, 'Empezando…', '/api/igualar', { modelo: c }, 'Igualando todos los coches al ' + n + '. Puedes seguir aquí; te digo el avance.'); };
+$('#hVel').oninput = (e) => ($('#hVelV').textContent = es(Number(e.target.value), 2));
+$('#hVelB').onclick = (e) => hacer(e.target, 'Aplicando…', '/api/vivo', { accion: 'velocidad', valor: Number($('#hVel').value) }, 'Velocidad del juego cambiada.');
+$('#hVelN').onclick = (e) => { $('#hVel').value = 1; hacer(e.target, 'Aplicando…', '/api/vivo', { accion: 'velocidad', valor: 1 }, 'Velocidad normal.'); };
+$('#hDineroB').onclick = (e) => hacer(e.target, 'Poniendo…', '/api/vivo', { accion: 'dinero', valor: Number($('#hDinero').value) }, 'Dinero puesto.');
+$('#hDesSi').onclick = (e) => hacer(e.target, 'Desbloqueando…', '/api/vivo', { accion: 'desbloquear', valor: 1 }, 'Todo desbloqueado: sal y entra en la tienda.');
+$('#hDesNo').onclick = (e) => hacer(e.target, 'Bloqueando…', '/api/vivo', { accion: 'desbloquear', valor: 0 }, 'Vuelto a bloquear.');
+</script>
+</body>
+</html>
