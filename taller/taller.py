@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import leer_juego as L
 
 AQUI = Path(__file__).resolve().parent
-_cfg = configparser.ConfigParser(); _cfg.read(AQUI.parent / 'config.ini', encoding='utf-8')
+_cfg = configparser.ConfigParser(); _cfg.read(AQUI.parent / 'config.ini', encoding='utf-8-sig')  # -sig: el Bloc de notas puede guardar con BOM
 conf = lambda k, defecto: os.environ.get('NFS_' + k.upper()) or _cfg.get('taller', k, fallback=defecto)
 JUEGO = Path(conf('juego', '~/Juegos/Need For Speed Most Wanted')).expanduser()  # se cambia en config.ini
 GLOBAL = JUEGO / 'GLOBAL'
@@ -21,7 +21,9 @@ AÑADIDOS = sorted((FABRICA_SRC / 'añadidos').glob('*.nfsms'))  # guiones de co
 FOTOS, HIST, DESC, COPIAS = DATOS / 'fotos', DATOS / 'fotos/historial', DATOS / 'fotos/descartadas', DATOS / 'copias'
 CACHE = Path(conf('cache', '~/.cache/nfs-taller')).expanduser()
 ATTR = conf('attribulator', '~/Herramientas/Attribulator/Attribulator.CLI.exe')  # ruta de Wine (C:\…) o de Linux
-if ATTR.startswith('/') or ATTR.startswith('~'): ATTR = 'Z:' + str(Path(ATTR).expanduser())
+WINDOWS = os.name == 'nt'  # en Windows todo va directo; en Linux, con Wine
+if not WINDOWS and (ATTR.startswith('/') or ATTR.startswith('~')): ATTR = 'Z:' + str(Path(ATTR).expanduser())
+if WINDOWS: ATTR = str(Path(ATTR).expanduser())
 PUERTO = int(conf('puerto', '8790'))
 ARCHIVOS = ['attributes.bin', 'gameplay.bin', 'gameplay.lzc']  # lo que cambia Attribulator al guardar estadísticas
 CARRERAS = '0x79602673'
@@ -30,12 +32,14 @@ cerrojo = threading.Lock()  # una sola escritura o foto a la vez
 
 
 def wine(*args, timeout=300):
+    """Ejecuta un programa de Windows: con Wine en Linux, directo en Windows."""
     env = dict(os.environ, WINEDEBUG='-all')
-    return subprocess.run(['wine', *args], capture_output=True, text=True, timeout=timeout, env=env)
+    return subprocess.run(list(args) if WINDOWS else ['wine', *args], capture_output=True, text=True, timeout=timeout, env=env,
+                          encoding='utf-8', errors='replace')
 
 
-def z(p):
-    return 'Z:' + str(p)
+def z(p):  # ruta para un programa de Windows (con Wine, la unidad Z: es la raíz de Linux)
+    return str(p) if WINDOWS else 'Z:' + str(p)
 
 
 def escribir_atomico(dest, datos_bytes):
@@ -596,6 +600,9 @@ def sello():
 
 
 def juego_abierto():
+    if WINDOWS:
+        r = subprocess.run(['tasklist', '/FI', 'IMAGENAME eq speed.exe', '/NH'], capture_output=True, text=True, errors='replace')
+        return 'speed.exe' in r.stdout.lower()
     return subprocess.run(['pgrep', '-x', 'speed.exe'], capture_output=True).returncode == 0
 
 
@@ -1082,7 +1089,7 @@ def preparar():
     if not (GLOBAL / 'attributes.bin').exists():
         return [f'No encuentro el juego en «{JUEGO}». Pon la carpeta del juego (la que tiene speed.exe) en config.ini.']
     problemas = []
-    if not shutil.which('wine'): problemas.append('Falta Wine (instálalo con el gestor de paquetes).')
+    if not WINDOWS and not shutil.which('wine'): problemas.append('Falta Wine (instálalo con el gestor de paquetes).')
     if not (FABRICA_SRC / 'attributes.bin').exists():  # primera vez: el juego tal como está ahora es «el original»
         FABRICA_SRC.mkdir(parents=True, exist_ok=True)
         for f in ('attributes.bin', 'gameplay.bin'): shutil.copy2(GLOBAL / f, FABRICA_SRC / f)

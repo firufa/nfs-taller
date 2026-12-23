@@ -1,31 +1,33 @@
 # Taller NFS Most Wanted
 
-Página web local para cambiar las estadísticas de los coches de **Need for Speed: Most Wanted (2005)** jugado con Wine en Linux, con barras, sin tocar archivos a mano.
+Página web local para cambiar las estadísticas de los coches de **Need for Speed: Most Wanted (2005)** en Windows o en Linux (con Wine), con barras, sin tocar archivos a mano.
 
 - **Coches:** potencia, revoluciones, agarre, frenos, nitro, peso, dirección, aerodinámica, marchas, suspensión. El botón «Mejor versión» pone cada coche al máximo sin que derrape ni vuelque.
 - **Herramientas con el juego abierto:** dinero, desbloquear la tienda y velocidad del juego (cámara lenta o acelerada).
 - **Herramientas con el juego cerrado:** persecuciones (tranquila, kamikaze…), modos locos (hielo, gravedad lunar…), cámara, todos los coches iguales y las opciones de Extra Options.
 - **A prueba de errores:** antes de cada cambio hace una copia de seguridad y comprueba que el juego lee bien el resultado. «Volver todo a la normalidad» deja el juego como venía.
 
-## Qué necesitas
+## Instalación en Windows
 
-| | Para qué |
-|---|---|
-| Linux con **Python 3** y **PyYAML** | el taller |
-| **Wine** | para usar Attribulator y los trucos |
-| El juego (versión 1.3) instalado | lo que se modifica |
-| [Attribulator](https://github.com/NFSTools/Attribulator/releases) (`Attribulator.CLI.exe`) | lee y escribe los datos de los coches |
-| *Opcional:* **mingw-w64** | compilar los trucos en vivo (dinero, velocidad) |
-| *Opcional:* **Pillow**, Hyprland y grim | sacar fotos de los coches desde el juego |
+1. Instala **Python 3** desde [python.org](https://www.python.org/downloads/). En el instalador, marca **«Add python.exe to PATH»**.
+2. Descarga **Attribulator** de [sus versiones](https://github.com/NFSTools/Attribulator/releases) y descomprímelo, por ejemplo en `C:\Herramientas\Attribulator`.
+3. Descarga este proyecto: botón verde **Code → Download ZIP** y descomprímelo.
+4. Haz doble clic en **`instalar.bat`**. Instala lo que falta, descarga los trucos y abre `config.ini` en el Bloc de notas: escribe la carpeta del juego (la que tiene `speed.exe`) y la de `Attribulator.CLI.exe`, guarda y cierra.
+5. Haz doble clic en **`taller.bat`**. Se abre la página en el navegador.
 
-## Cómo se usa
+## Instalación en Linux
+
+Necesitas **Python 3**, **PyYAML** y **Wine** (Arch: `sudo pacman -S python-yaml wine` · Debian/Ubuntu: `sudo apt install python3-yaml wine`), el juego instalado con Wine y [Attribulator](https://github.com/NFSTools/Attribulator/releases).
+Opcional: **mingw-w64**, para compilar los trucos en vivo, y **Pillow** con Hyprland y grim, para sacar fotos de los coches desde el juego.
 
 ```bash
-git clone <este repositorio> nfs-taller
+git clone https://github.com/firufa/nfs-taller.git
 cd nfs-taller
 ./instalar.sh      # la 1.ª vez crea config.ini: ábrelo, pon la carpeta del juego y la de Attribulator, y repite
 ./taller.sh        # abre http://127.0.0.1:8790 en el navegador
 ```
+
+## Cómo se usa
 
 1. Elige un coche a la izquierda, mueve las barras y pulsa **Guardar cambios**. Para deshacerlo, pulsa **Volver a fábrica**.
 2. Cierra el juego antes de guardar: con el juego abierto no se puede, y el taller te lo dice.
@@ -40,7 +42,8 @@ Si instalas un coche de mod que sustituye a otro con un guion de Attribulator (`
 ## Dónde queda cada cosa
 
 ```
-instalar.sh, taller.sh     instalar y arrancar
+instalar.sh, taller.sh     instalar y arrancar (Linux)
+instalar.bat, taller.bat   instalar y arrancar (Windows)
 config.ejemplo.ini         ejemplo de configuración (tu copia: config.ini, no se sube a git)
 taller/taller.py           servidor (Python, sin dependencias aparte de PyYAML)
 taller/leer_juego.py       lee la lista de coches y los textos del juego
@@ -57,10 +60,10 @@ Prueba rápida sin abrir la página: `cd taller && python3 taller.py --probar`.
 
 ## ¿Y Docker?
 
-No se usa a propósito. El taller tiene que ver el juego en marcha (proceso de Wine y su memoria) y escribir en su carpeta. Dentro de un contenedor haría falta compartir Wine, los procesos y el escritorio, y sería más difícil de usar, no más fácil. Con `./instalar.sh` y `./taller.sh` basta.
+No se usa a propósito. El taller tiene que ver el juego en marcha y leer su memoria, y escribir en su carpeta. Dentro de un contenedor haría falta compartir el juego, los procesos y el escritorio: sería más difícil de usar, no más fácil. Con los dos archivos de instalar y arrancar basta.
 
 ## Avisos
 
 - Solo para jugar en solitario. Cambia archivos del juego: las copias de seguridad están en `datos/copias/`.
-- Probado con NFS Most Wanted 1.3 (Black Edition con REDUX) en Arch Linux. Las direcciones de memoria de los trucos son las de la versión 1.3.
+- Probado con NFS Most Wanted 1.3 (Black Edition con REDUX) en Arch Linux con Wine. En Windows debería funcionar igual, pero aún no se ha probado allí: si algo falla, abre un *issue*. Las direcciones de memoria de los trucos son las de la versión 1.3.
 - Este repositorio no incluye nada del juego ni de Attribulator: cada uno pone los suyos.
